@@ -1,15 +1,32 @@
+
 name: build
+
 on: [push, workflow_dispatch]
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
+        with:
+          distribution: temurin
+          java-version: 21
+
       - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: 9.2.1 }
-      - run: unzip -o *.zip
-      - run: gradle build -p prestige-hud
+        with:
+          gradle-version: 9.2.1
+
+      - name: Extract ZIP
+        run: |
+          python -c "import zipfile; zipfile.ZipFile('prestige-hud-1.21.11.zip 2.zip').extractall('.')"
+
+      - name: Build mod
+        run: gradle build -p prestige-hud
+
       - uses: actions/upload-artifact@v4
-        with: { name: mod, path: prestige-hud/build/libs/*.jar }
+        with:
+          name: prestige-hud
+          path: prestige-hud/build/libs/*.jar
